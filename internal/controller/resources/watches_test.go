@@ -58,7 +58,7 @@ func TestRejectedRuleCreate(t *testing.T) {
 
 	scheme := runtime.NewScheme()
 	require.NoError(t, resourcesv1alpha1.AddToScheme(scheme))
-	rule := &resourcesv1alpha1.Rule{ObjectMeta: metav1.ObjectMeta{Name: "rejected", Namespace: "default", Generation: 1}}
+	rule := &resourcesv1alpha1.Rule{Name: "rejected", Namespace: "default", Generation: 1}
 	spec := `{"alert":"no-channel"}`
 	rule.Spec.ObjectTemplate.JSONSpec = &spec
 	kube := fake.NewClientBuilder().WithScheme(scheme).WithStatusSubresource(rule).WithObjects(rule).Build()
@@ -100,7 +100,7 @@ func TestRejectedRuleCreate(t *testing.T) {
 }
 
 func TestMirroredResourceInputs(t *testing.T) {
-	rule := &resourcesv1alpha1.Rule{ObjectMeta: metav1.ObjectMeta{Generation: 1, UID: "original"}}
+	rule := &resourcesv1alpha1.Rule{Generation: 1, UID: "original"}
 	edited := rule.DeepCopy()
 	edited.Generation++
 
