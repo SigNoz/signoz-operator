@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -28,6 +29,7 @@ import (
 )
 
 func TestRejectedRuleCreate(t *testing.T) {
+	var creates atomic.Int64
 	closed := make(chan struct{}, 2)
 	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet {
@@ -36,6 +38,7 @@ func TestRejectedRuleCreate(t *testing.T) {
 		}
 
 		assert.Equal(t, http.MethodPost, r.Method)
+		creates.Add(1)
 		w.WriteHeader(http.StatusBadRequest)
 		_, _ = w.Write([]byte(`{"error":"at least one channel is required"}`))
 	}))
@@ -80,7 +83,13 @@ func TestRejectedRuleCreate(t *testing.T) {
 		rule = updated
 	}
 
-	assert.True(t, meta.IsStatusConditionTrue(rule.Status.Conditions, resources.ConditionTerminal.String()))
+	assert.Equal(t, int64(1), creates.Load())
+	terminal := meta.FindStatusCondition(rule.Status.Conditions, resources.ConditionTerminal.String())
+	if assert.NotNil(t, terminal) {
+		assert.Equal(t, resources.ReasonRejected.String(), terminal.Reason)
+		assert.Contains(t, terminal.Message, "at least one channel is required")
+	}
+
 	assert.NotContains(t, rule.Annotations, resourcesv1alpha1.AnnotationCreateAttempt)
 
 	select {
