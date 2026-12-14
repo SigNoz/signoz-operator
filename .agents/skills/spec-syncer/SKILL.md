@@ -46,8 +46,8 @@ Reading at the resolved `SPEC_SHA` rather than `main` keeps the spec and the rec
 `scripts/preview-drift.sh` renders the two spec-reading generators (`types`, `objects`) with the latest skaff release into `tmp/spec-preview/` (gitignored, replaced on every run) and compares each kind with what is committed. It never touches the checkout, and it writes a unified diff for each changed kind to `tmp/spec-preview/<kind>.diff`.
 
 ```sh
-bash .claude/skills/spec-syncer/scripts/preview-drift.sh                            # the current pin
-bash .claude/skills/spec-syncer/scripts/preview-drift.sh tmp/spec/openapi.next.yml  # the candidate
+bash .agents/skills/spec-syncer/scripts/preview-drift.sh                            # the current pin
+bash .agents/skills/spec-syncer/scripts/preview-drift.sh tmp/spec/openapi.next.yml  # the candidate
 ```
 
 **The baseline run tells you what skaff alone changes.** Both scripts always use the latest skaff release, so a kind that does not report `same` against the current pin is being re-rendered by a newer skaff, not by the spec. That is expected and goes into the sync; read its diff and note the skaff version (the script prints it) in the PR body. If the baseline flags a kind `!!`, the regression is in skaff, not the spec.
@@ -68,7 +68,7 @@ git switch -c chore/spec-sync-$(date +%Y%m%d)
 ```sh
 cp tmp/spec/openapi.yml tmp/spec/openapi.prev.yml   # keep the old pin to restore
 mv tmp/spec/openapi.next.yml tmp/spec/openapi.yml
-bash .claude/skills/skaff-runner/scripts/run-pipeline.sh
+bash .agents/skills/skaff-runner/scripts/run-pipeline.sh
 ```
 
 Check the `>> spec` line it prints matches the hash the preview reported for the candidate, and the `>> skaff version` line matches the preview's. Do **not** edit `skaff.yml` either — if the spec moved an operation path or renamed a schema the config points at, the generators fail, and that is a resource change, not a sync.

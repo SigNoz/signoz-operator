@@ -90,7 +90,7 @@ resources:
 Run the **skaff-runner** skill's script. It takes no arguments and reads `tmp/spec/openapi.yml`:
 
 ```sh
-bash .claude/skills/skaff-runner/scripts/run-pipeline.sh
+bash .agents/skills/skaff-runner/scripts/run-pipeline.sh
 ```
 
 `DRY_RUN=1` previews the invocations. See the [skaff-runner skill](../skaff-runner/SKILL.md) for the guarantees it makes; it always runs the latest skaff release.
@@ -122,7 +122,7 @@ func (*ChannelAdapter) Find(ctx context.Context, c clients.SigNoz, obj resources
 }
 ```
 
-Return every match; the engine decides what zero, one or several mean. If you write a new helper shared across adapters, give it table-driven tests next to it, like `common_find_test.go` (see `.claude/rules/go-tests.md`).
+Return every match; the engine decides what zero, one or several mean. If you write a new helper shared across adapters, give it table-driven tests next to it, like `common_find_test.go` (see `.agents/rules/go-tests.md`).
 
 ## Step 4 — Samples
 
@@ -153,7 +153,7 @@ Add the kind to the **Custom Resources** table in `README.md` (`| \`<Kind>\` | A
 make checks
 ```
 
-That is `go-checks` (fmt, deps, lint, test), `controllergen-checks`, `kyaml-checks` and `py-checks`, all through primus, the same targets CI runs (see `.claude/rules/go-checks.md`). Two things to expect:
+That is `go-checks` (fmt, deps, lint, test), `controllergen-checks`, `kyaml-checks` and `py-checks`, all through primus, the same targets CI runs (see `.agents/rules/go-checks.md`). Two things to expect:
 - `kyaml-checks` reformats files in place and fails the run when it changed something. The kubebuilder sample stub and hand-written samples are the usual cause; review the reformat and run it again.
 - After `controllergen-checks` the tree must be clean; CI's `objects` and `manifests` jobs fail on any generated-file drift.
 
@@ -161,7 +161,7 @@ That is `go-checks` (fmt, deps, lint, test), `controllergen-checks`, `kyaml-chec
 
 ## Step 7 — e2e suite
 
-The suite in `tests/` runs the operator against a real SigNoz in Kind; read [`tests/README.md`](../../../tests/README.md) and follow `.claude/rules/pytest.md`. `tests/e2e/tests/dashboard/01_dashboard.py` is the model:
+The suite in `tests/` runs the operator against a real SigNoz in Kind; read [`tests/README.md`](../../../tests/README.md) and follow `.agents/rules/pytest.md`. `tests/e2e/tests/dashboard/01_dashboard.py` is the model:
 
 - `tests/fixtures/<kind>s.py`: the `<KIND>S_BASE_URL`, a body builder that takes the testdata path as an argument, a `<kind>_manifest(...)` plain function, and a `<kind>_name` fixture that deletes any SigNoz object of that name at teardown (an orphaned or adopted one outlives its resource). Register it in `tests/conftest.py` `pytest_plugins`.
 - `tests/testdata/<kind>.json` if the body is non-trivial.
@@ -184,4 +184,4 @@ On a `feat/<kind>` branch, split the work so each commit reviews on its own (PRs
 2. **wiring:** the completed `Find`, the samples, the `README.md` row, any `docs/` note.
 3. **e2e:** `tests/`.
 
-Commit messages follow the repo's conventional style, for example `feat(resources): mirror <Kind> through a skaff-generated kind`. Open the PR following `.claude/rules/pull-requests.md`, which owns the template and body format. The e2e workflow only runs on PRs labelled `safe-to-e2e`.
+Commit messages follow the repo's conventional style, for example `feat(resources): mirror <Kind> through a skaff-generated kind`. Open the PR following `.agents/rules/pull-requests.md`, which owns the template and body format. The e2e workflow only runs on PRs labelled `safe-to-e2e`.

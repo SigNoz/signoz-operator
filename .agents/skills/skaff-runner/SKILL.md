@@ -48,7 +48,7 @@ This is exactly how the committed `Rule` kind was produced: main with SigNoz/sig
 ## Run it
 
 ```sh
-bash .claude/skills/skaff-runner/scripts/run-pipeline.sh
+bash .agents/skills/skaff-runner/scripts/run-pipeline.sh
 ```
 
 No arguments — it reads `tmp/spec/openapi.yml` and prints that file's size and hash, so the generated tree is always traceable to a spec you can identify.
@@ -75,4 +75,4 @@ Also expect, and don't be alarmed by:
 - a `go.mod`/`vendor/` diff when a **new** kind was scaffolded — `kubebuilder create api` resolves dependencies and skaff re-runs `go mod tidy && go mod vendor` behind it;
 - re-renders of every other declared kind in `git status`, since the pipeline touches them all. These are usually byte-identical — but only because the pinned spec still matches the one that produced the committed state. A kind whose contract has moved since it was last generated shows a **real** diff here, so read the diff before dismissing it as noise. When an unexpected kind changes, the cause is either what you put in `tmp/spec/openapi.yml` or a newer skaff release re-rendering its templates; the version line the script prints tells you whether skaff moved since the last regen.
 
-Then run the gates in @.claude/rules/go-checks.md
+Then run the gates in @.agents/rules/go-checks.md
