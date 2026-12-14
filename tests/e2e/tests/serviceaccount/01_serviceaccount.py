@@ -110,9 +110,10 @@ def test_reclaim_delete_removes_the_service_account(
     kubectl.run("delete", SERVICE_ACCOUNT_RESOURCE, service_account_name, "--namespace", TEST_NAMESPACE)
 
     assert not kubectl.exists(SERVICE_ACCOUNT_RESOURCE, service_account_name, TEST_NAMESPACE)
+    # SigNoz soft-deletes service accounts by revoking keys/roles and setting status=deleted.
     eventually(
-        lambda: signoz.get(f"{SERVICE_ACCOUNTS_BASE_URL}/{account_id}").status_code == HTTPStatus.NOT_FOUND,
-        f"service account {account_id} to be deleted in SigNoz",
+        lambda: signoz.data(f"{SERVICE_ACCOUNTS_BASE_URL}/{account_id}")["status"] == "deleted",
+        f"service account {account_id} to be marked deleted in SigNoz",
     )
 
 
@@ -130,7 +131,7 @@ def test_reclaim_orphan_leaves_the_service_account(
     kubectl.run("delete", SERVICE_ACCOUNT_RESOURCE, service_account_name, "--namespace", TEST_NAMESPACE)
 
     assert not kubectl.exists(SERVICE_ACCOUNT_RESOURCE, service_account_name, TEST_NAMESPACE)
-    assert signoz.get(f"{SERVICE_ACCOUNTS_BASE_URL}/{account_id}").status_code == HTTPStatus.OK
+    assert signoz.data(f"{SERVICE_ACCOUNTS_BASE_URL}/{account_id}")["status"] == "active"
 
 
 def test_an_existing_service_account_is_adopted(

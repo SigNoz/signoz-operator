@@ -52,7 +52,11 @@ def service_account_name(signoz: SigNoz, test_id: str) -> str:
 
         data = listing.json()["data"]
         accounts = data["serviceAccounts"]
-        matches += [account["id"] for account in accounts if account["name"] == name or account["name"].startswith(f"{name}-")]
+        matches += [
+            account["id"]
+            for account in accounts
+            if account["status"] != "deleted" and (account["name"] == name or account["name"].startswith(f"{name}-"))
+        ]
         offset += len(accounts)
         if not accounts or offset >= data["total"]:
             break
