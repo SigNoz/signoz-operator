@@ -10,6 +10,7 @@ from fixtures.signoz import SigNoz
 logger = logging.getLogger(__name__)
 
 SERVICE_ACCOUNTS_BASE_URL = "/api/v1/service_accounts"
+SERVICE_ACCOUNT_RESOURCE = "serviceaccounts.resources.signoz.io"
 
 
 def service_account_manifest(
