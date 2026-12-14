@@ -47,7 +47,7 @@ func (r *RuleReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	newList := func() client.ObjectList { return &resourcesv1alpha1.RuleList{} }
 
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&resourcesv1alpha1.Rule{}).
+		For(&resourcesv1alpha1.Rule{}, mirroredResourceEvents).
 		Watches(&resourcesv1alpha1.ProviderConfig{}, watchProviderConfigs(r.Client, newList)).
 		Watches(&resourcesv1alpha1.ClusterProviderConfig{}, watchClusterProviderConfigs(r.Client, newList)).
 		Named("resources-rule").

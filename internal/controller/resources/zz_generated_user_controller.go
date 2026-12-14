@@ -47,7 +47,7 @@ func (r *UserReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	newList := func() client.ObjectList { return &resourcesv1alpha1.UserList{} }
 
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&resourcesv1alpha1.User{}).
+		For(&resourcesv1alpha1.User{}, mirroredResourceEvents).
 		Watches(&resourcesv1alpha1.ProviderConfig{}, watchProviderConfigs(r.Client, newList)).
 		Watches(&resourcesv1alpha1.ClusterProviderConfig{}, watchClusterProviderConfigs(r.Client, newList)).
 		Named("resources-user").

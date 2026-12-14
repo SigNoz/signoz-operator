@@ -19,6 +19,8 @@ const maxResponseBody = 64 << 20
 var userAgent = "signoz-operator/" + build.Version
 
 type SigNoz interface {
+	CloseIdleConnections()
+
 	// Exchange sends one JSON request and returns the status code and the raw
 	// response body. The body is always valid JSON or nil: an empty body is nil,
 	// a non-JSON body on an error status comes back as {"response": <snippet>},
@@ -42,6 +44,10 @@ func New(resolved *providerconfig.ResolvedProviderConfigSpec) SigNoz {
 		resolved: resolved,
 		http:     &http.Client{Transport: transport},
 	}
+}
+
+func (c *client) CloseIdleConnections() {
+	c.http.CloseIdleConnections()
 }
 
 func (c *client) Exchange(ctx context.Context, method, path string, body []byte) (int, json.RawMessage, error) {

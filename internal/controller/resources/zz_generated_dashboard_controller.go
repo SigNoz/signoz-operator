@@ -47,7 +47,7 @@ func (r *DashboardReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	newList := func() client.ObjectList { return &resourcesv1alpha1.DashboardList{} }
 
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&resourcesv1alpha1.Dashboard{}).
+		For(&resourcesv1alpha1.Dashboard{}, mirroredResourceEvents).
 		Watches(&resourcesv1alpha1.ProviderConfig{}, watchProviderConfigs(r.Client, newList)).
 		Watches(&resourcesv1alpha1.ClusterProviderConfig{}, watchClusterProviderConfigs(r.Client, newList)).
 		Named("resources-dashboard").

@@ -140,6 +140,8 @@ func (reconciler *commonReconciler) reconcile(ctx context.Context, obj resources
 		return ctrl.Result{RequeueAfter: requeueAfter}, nil
 	}
 
+	defer sigNozClient.CloseIdleConnections()
+
 	_, err = resourcesv1alpha1.GetIDFromSigNozResource(status.SigNozResource)
 	if err != nil {
 		// This is a new object.
@@ -472,6 +474,8 @@ func (reconciler *commonReconciler) finalize(ctx context.Context, obj resources.
 
 		return ctrl.Result{RequeueAfter: requeueAfter}, nil
 	}
+
+	defer c.CloseIdleConnections()
 
 	if idErr == nil {
 		return reconciler.reclaim(ctx, c, obj, resourceMetadata)
