@@ -88,7 +88,7 @@ echo ">> skaff operator pipeline  repo=$WT  module=$MOD"
 run "$SKAFF_BIN" operator types --config "$WT/skaff.yml" --openapi "$SPEC" --output "$WT/api/resources/v1alpha1"
 run "$SKAFF_BIN" operator objects --config "$WT/skaff.yml" --openapi "$SPEC" --module "$MOD" --output "$WT/internal/resources/objects"
 run "$SKAFF_BIN" operator adapters --config "$WT/skaff.yml" --module "$MOD" --output "$WT/internal/resources/adapters"
-run "$SKAFF_BIN" operator controllers --config "$WT/skaff.yml" --module "$MOD" --output "$WT/internal/controller/resources"
+run "$SKAFF_BIN" operator controllers --config "$WT/skaff.yml" --module "$MOD" --output "$WT/internal/controller/resources" --for-predicate resourcePredicates
 
 if [ -z "${SKIP_CONTROLLERGEN:-}" ]; then
   run make controllergen-checks

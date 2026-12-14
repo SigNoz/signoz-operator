@@ -95,7 +95,7 @@ def signoz(signoz_ready: None) -> SigNoz:
             raise RuntimeError(f"could not list service accounts: {accounts.status_code}: {accounts.text}")
 
         account_id = next(
-            (account["id"] for account in accounts.json()["data"] if account["name"] == SERVICE_ACCOUNT_NAME),
+            (account["id"] for account in accounts.json()["data"]["serviceAccounts"] if account["name"] == SERVICE_ACCOUNT_NAME),
             None,
         )
         if account_id is None:
