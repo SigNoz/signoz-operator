@@ -47,7 +47,7 @@ func (r *NotificationChannelReconciler) SetupWithManager(mgr ctrl.Manager) error
 	newList := func() client.ObjectList { return &resourcesv1alpha1.NotificationChannelList{} }
 
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&resourcesv1alpha1.NotificationChannel{}).
+		For(&resourcesv1alpha1.NotificationChannel{}, mirroredResourceEvents).
 		Watches(&resourcesv1alpha1.ProviderConfig{}, watchProviderConfigs(r.Client, newList)).
 		Watches(&resourcesv1alpha1.ClusterProviderConfig{}, watchClusterProviderConfigs(r.Client, newList)).
 		Named("resources-notificationchannel").

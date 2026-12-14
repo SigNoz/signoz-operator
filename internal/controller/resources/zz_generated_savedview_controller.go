@@ -47,7 +47,7 @@ func (r *SavedViewReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	newList := func() client.ObjectList { return &resourcesv1alpha1.SavedViewList{} }
 
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&resourcesv1alpha1.SavedView{}).
+		For(&resourcesv1alpha1.SavedView{}, mirroredResourceEvents).
 		Watches(&resourcesv1alpha1.ProviderConfig{}, watchProviderConfigs(r.Client, newList)).
 		Watches(&resourcesv1alpha1.ClusterProviderConfig{}, watchClusterProviderConfigs(r.Client, newList)).
 		Named("resources-savedview").
