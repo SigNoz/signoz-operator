@@ -22,7 +22,7 @@ primus (`signoz/primus`, private) provides the repo's `skaff` codegen, the Go ch
 3. **Run the setup script** with that location (empty → default):
 
 ```sh
-bash .claude/skills/primus-setter/scripts/setup.sh "<location-or-empty>"
+bash .agents/skills/primus-setter/scripts/setup.sh "<location-or-empty>"
 ```
 
 It clones `signoz/primus` there and appends `export PRIMUS_HOME="<location>"` to the user's shell profile (`.zshrc` / `.bashrc` / `.profile`), idempotently — it won't re-clone or overwrite an existing `PRIMUS_HOME` export.
