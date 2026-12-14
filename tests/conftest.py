@@ -13,6 +13,7 @@ pytest_plugins = [
     "fixtures.dashboards",
     "fixtures.notificationchannels",
     "fixtures.rules",
+    "fixtures.serviceaccounts",
 ]
 
 

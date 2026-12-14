@@ -23,5 +23,5 @@ func NewServiceAccountAdapter() *ServiceAccountAdapter {
 }
 
 func (*ServiceAccountAdapter) Find(ctx context.Context, c clients.SigNoz, obj resources.Object) ([]*v1alpha1.SigNozResource, error) {
-	return findByField(ctx, c, obj, serviceAccountsPath, "name")
+	return findByPage(ctx, c, obj, serviceAccountsPath, "serviceAccounts", "name")
 }
