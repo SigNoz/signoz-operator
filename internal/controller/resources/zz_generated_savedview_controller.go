@@ -8,6 +8,7 @@ import (
 
 	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
+	"sigs.k8s.io/controller-runtime/pkg/builder"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	resourcesv1alpha1 "github.com/SigNoz/signoz-operator/api/resources/v1alpha1"
@@ -47,7 +48,7 @@ func (r *SavedViewReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	newList := func() client.ObjectList { return &resourcesv1alpha1.SavedViewList{} }
 
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&resourcesv1alpha1.SavedView{}).
+		For(&resourcesv1alpha1.SavedView{}, builder.WithPredicates(resourcePredicates())).
 		Watches(&resourcesv1alpha1.ProviderConfig{}, watchProviderConfigs(r.Client, newList)).
 		Watches(&resourcesv1alpha1.ClusterProviderConfig{}, watchClusterProviderConfigs(r.Client, newList)).
 		Named("resources-savedview").
