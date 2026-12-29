@@ -58,8 +58,8 @@ func findByField(ctx context.Context, c clients.SigNoz, obj resources.Object, pa
 
 const findPageLimit = 100
 
-// findByPage serves the paged list endpoints that cannot filter by the identity
-// field.
+// Expects {data: {<listKey>: [...], total}} and walks every page because
+// these endpoints cannot filter by the identity field.
 func findByPage(ctx context.Context, c clients.SigNoz, obj resources.Object, path, listKey, field string) ([]*v1alpha1.SigNozResource, error) {
 	identity, err := obj.Identity()
 	if err != nil {
@@ -69,8 +69,8 @@ func findByPage(ctx context.Context, c clients.SigNoz, obj resources.Object, pat
 	return findByPageWithParams(ctx, c, path, nil, listKey, field, identity)
 }
 
-// Expects {data: {<listKey>: [...], total}} and walks every page. params are
-// sent with each page request, and entries are still matched on identity.
+// findByPageWithParams is findByPage with query params, such as a filter, sent
+// with every page request, and the identity to match given by the caller.
 func findByPageWithParams(ctx context.Context, c clients.SigNoz, path string, params url.Values, listKey, field, identity string) ([]*v1alpha1.SigNozResource, error) {
 	pageParams := url.Values{}
 	maps.Copy(pageParams, params)
