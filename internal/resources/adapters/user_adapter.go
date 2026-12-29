@@ -2,6 +2,7 @@ package adapters
 
 import (
 	"context"
+	"fmt"
 	"net/url"
 	"strings"
 
@@ -36,7 +37,7 @@ func (*UserAdapter) Find(ctx context.Context, c clients.SigNoz, obj resources.Ob
 	email := strings.ToLower(strings.TrimSpace(identity))
 
 	// SigNoz keeps deleted users, and their email can be used again.
-	query := "email = '" + userFilterEscaper.Replace(email) + "' AND status != 'deleted'"
+	query := fmt.Sprintf("email = '%s' AND status != 'deleted'", userFilterEscaper.Replace(email))
 
 	return findByPageWithParams(ctx, c, usersPath, url.Values{"query": {query}}, "users", "email", email)
 }
