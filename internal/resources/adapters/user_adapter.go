@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"net/url"
 	"strings"
 
 	"github.com/tidwall/gjson"
@@ -14,10 +15,12 @@ import (
 	"github.com/SigNoz/signoz-operator/internal/resources"
 )
 
-const usersPath = "/api/v2/users"
+const usersPath = "/api/v3/users"
 
 var (
 	_ resources.Adapter = &UserAdapter{}
+
+	userFilterEscaper = strings.NewReplacer(`\`, `\\`, `'`, `\'`)
 )
 
 type UserAdapter struct {
@@ -34,7 +37,13 @@ func (*UserAdapter) Find(ctx context.Context, c clients.SigNoz, obj resources.Ob
 		return nil, err
 	}
 
-	status, result, err := c.Exchange(ctx, http.MethodGet, usersPath, nil)
+	// SigNoz stores emails trimmed and lowercased, and its filter is case-sensitive.
+	email := strings.ToLower(strings.TrimSpace(identity))
+
+	// SigNoz keeps deleted users, and their email can be used again.
+	query := "email = '" + userFilterEscaper.Replace(email) + "' AND status != 'deleted'"
+
+	status, result, err := c.Exchange(ctx, http.MethodGet, usersPath+"?query="+url.QueryEscape(query), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -43,9 +52,9 @@ func (*UserAdapter) Find(ctx context.Context, c clients.SigNoz, obj resources.Ob
 		return nil, err
 	}
 
-	data := gjson.GetBytes(result, "data")
+	data := gjson.GetBytes(result, "data.users")
 	if !data.Exists() {
-		return nil, errors.New(errors.ReasonInternal, "find: response carries no data")
+		return nil, errors.New(errors.ReasonInternal, "find: response carries no users")
 	}
 
 	var users []struct {
@@ -59,7 +68,7 @@ func (*UserAdapter) Find(ctx context.Context, c clients.SigNoz, obj resources.Ob
 	var matches []*v1alpha1.SigNozResource
 
 	for _, user := range users {
-		if strings.EqualFold(user.Email, identity) {
+		if user.Email == email {
 			matches = append(matches, &v1alpha1.SigNozResource{ID: &user.ID})
 		}
 	}
