@@ -2,8 +2,10 @@ package adapters
 
 import (
 	"context"
-	"fmt"
+	"maps"
 	"net/http"
+	"net/url"
+	"strconv"
 
 	"github.com/tidwall/gjson"
 
@@ -56,18 +58,30 @@ func findByField(ctx context.Context, c clients.SigNoz, obj resources.Object, pa
 
 const findPageLimit = 100
 
-// Expects {data: {<listKey>: [...], total}} and walks every page because
-// these endpoints cannot filter by the identity field.
+// findByPage serves the paged list endpoints that cannot filter by the identity
+// field.
 func findByPage(ctx context.Context, c clients.SigNoz, obj resources.Object, path, listKey, field string) ([]*v1alpha1.SigNozResource, error) {
 	identity, err := obj.Identity()
 	if err != nil {
 		return nil, err
 	}
 
+	return findByPageWithParams(ctx, c, path, nil, listKey, field, identity)
+}
+
+// Expects {data: {<listKey>: [...], total}} and walks every page. params are
+// sent with each page request, and entries are still matched on identity.
+func findByPageWithParams(ctx context.Context, c clients.SigNoz, path string, params url.Values, listKey, field, identity string) ([]*v1alpha1.SigNozResource, error) {
+	pageParams := url.Values{}
+	maps.Copy(pageParams, params)
+	pageParams.Set("limit", strconv.Itoa(findPageLimit))
+
 	var matches []*v1alpha1.SigNozResource
 
 	for offset := 0; ; offset += findPageLimit {
-		status, result, err := c.Exchange(ctx, http.MethodGet, fmt.Sprintf("%s?limit=%d&offset=%d", path, findPageLimit, offset), nil)
+		pageParams.Set("offset", strconv.Itoa(offset))
+
+		status, result, err := c.Exchange(ctx, http.MethodGet, path+"?"+pageParams.Encode(), nil)
 		if err != nil {
 			return nil, err
 		}
