@@ -110,7 +110,7 @@ Add the collection path constant and pick the shape that matches the list endpoi
 | List endpoint | Model | `Find` |
 |---|---|---|
 | flat `data` array, no filter, exact match | `role_adapter.go` (also `authdomain`, `routepolicy`, `plannedmaintenance`, `serviceaccount`, `rule`) | `return findByField(ctx, c, obj, <kind>sPath, "<identity field>")` |
-| case-insensitive identity | `user_adapter.go` | own loop with `strings.EqualFold` |
+| filter written as a `query` string | `user_adapter.go` | pass the filter to `findByPageWithParams` |
 | server-side filter parameter | `savedview_adapter.go` | query the filter, still compare exactly |
 | paginated | `dashboard_adapter.go` | walk pages with an empty-page guard |
 

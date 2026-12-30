@@ -2,8 +2,10 @@ package adapters
 
 import (
 	"context"
-	"fmt"
+	"maps"
 	"net/http"
+	"net/url"
+	"strconv"
 
 	"github.com/tidwall/gjson"
 
@@ -64,10 +66,22 @@ func findByPage(ctx context.Context, c clients.SigNoz, obj resources.Object, pat
 		return nil, err
 	}
 
+	return findByPageWithParams(ctx, c, path, nil, listKey, field, identity)
+}
+
+// findByPageWithParams is findByPage with query params, such as a filter, sent
+// with every page request, and the identity to match given by the caller.
+func findByPageWithParams(ctx context.Context, c clients.SigNoz, path string, params url.Values, listKey, field, identity string) ([]*v1alpha1.SigNozResource, error) {
+	pageParams := url.Values{}
+	maps.Copy(pageParams, params)
+	pageParams.Set("limit", strconv.Itoa(findPageLimit))
+
 	var matches []*v1alpha1.SigNozResource
 
 	for offset := 0; ; offset += findPageLimit {
-		status, result, err := c.Exchange(ctx, http.MethodGet, fmt.Sprintf("%s?limit=%d&offset=%d", path, findPageLimit, offset), nil)
+		pageParams.Set("offset", strconv.Itoa(offset))
+
+		status, result, err := c.Exchange(ctx, http.MethodGet, path+"?"+pageParams.Encode(), nil)
 		if err != nil {
 			return nil, err
 		}

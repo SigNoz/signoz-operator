@@ -325,3 +325,77 @@ func TestFindByPage(t *testing.T) {
 		})
 	}
 }
+
+func TestFindByPageWithParams(t *testing.T) {
+	testCases := []struct {
+		name        string
+		params      url.Values
+		identity    string
+		pages       []string
+		expectedIDs []string
+	}{
+		{
+			name:     "FilterSentWithEveryPage_AllIDs",
+			params:   url.Values{"query": {`owner = 'o\'neil+ops' AND state != 'gone'`}},
+			identity: "billing",
+			pages: []string{
+				`{"status":"success","data":{"items":[{"id":"1","title":"billing"}],"total":101}}`,
+				`{"status":"success","data":{"items":[{"id":"2","title":"billing"}],"total":101}}`,
+			},
+			expectedIDs: []string{"1", "2"},
+		},
+		{
+			name:        "FilterReturnsAnotherEntry_SkipsIt",
+			params:      url.Values{"query": {"title CONTAINS 'search'"}},
+			identity:    "search",
+			pages:       []string{`{"status":"success","data":{"items":[{"id":"3","title":"search-old"},{"id":"4","title":"search"}],"total":2}}`},
+			expectedIDs: []string{"4"},
+		},
+		{
+			name:     "NoParams_NoID",
+			identity: "checkout",
+			pages:    []string{`{"status":"success","data":{"items":[],"total":0}}`},
+		},
+	}
+
+	for _, testCase := range testCases {
+		t.Run(testCase.name, func(t *testing.T) {
+			requestedPages := 0
+
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				assert.Equal(t, testCase.params.Get("query"), r.URL.Query().Get("query"))
+				assert.Equal(t, strconv.Itoa(requestedPages*findPageLimit), r.URL.Query().Get("offset"))
+
+				if requestedPages >= len(testCase.pages) {
+					t.Errorf("unexpected request for page %d", requestedPages)
+					w.WriteHeader(http.StatusNotFound)
+					return
+				}
+
+				body := testCase.pages[requestedPages]
+				requestedPages++
+
+				_, _ = w.Write([]byte(body))
+			}))
+			defer server.Close()
+
+			endpoint, err := url.Parse(server.URL)
+			require.NoError(t, err)
+
+			c := clients.New(&providerconfig.ResolvedProviderConfigSpec{Endpoint: endpoint})
+
+			matches, err := findByPageWithParams(context.Background(), c, "/api/v3/items", testCase.params, "items", "title", testCase.identity)
+			require.NoError(t, err)
+
+			assert.Equal(t, len(testCase.pages), requestedPages)
+
+			ids := make([]string, 0, len(matches))
+			for _, match := range matches {
+				require.NotNil(t, match.ID)
+				ids = append(ids, *match.ID)
+			}
+
+			assert.ElementsMatch(t, testCase.expectedIDs, ids)
+		})
+	}
+}
