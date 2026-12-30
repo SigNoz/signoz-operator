@@ -1,6 +1,13 @@
 # Changelog
 
 <!-- next version -->
+## v0.0.7
+
+### Changed
+
+- `resources`: The operator now looks up an existing `User` by email through `GET /api/v3/users` and ignores deleted users. ([#69](https://github.com/SigNoz/signoz-operator/pull/69))
+  `User` now needs Self-Hosted SigNoz v0.157.0 or later.
+
 ## v0.0.6
 
 ### Fixed
