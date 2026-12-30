@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"net/url"
-	"strings"
 
 	"github.com/SigNoz/signoz-operator/api/resources/v1alpha1"
 	"github.com/SigNoz/signoz-operator/internal/clients"
@@ -15,8 +14,6 @@ const usersPath = "/api/v3/users"
 
 var (
 	_ resources.Adapter = &UserAdapter{}
-
-	userFilterEscaper = strings.NewReplacer(`\`, `\\`, `'`, `\'`)
 )
 
 type UserAdapter struct {
@@ -33,11 +30,8 @@ func (*UserAdapter) Find(ctx context.Context, c clients.SigNoz, obj resources.Ob
 		return nil, err
 	}
 
-	// SigNoz stores emails trimmed and lowercased, and its filter is case-sensitive.
-	email := strings.ToLower(strings.TrimSpace(identity))
-
 	// SigNoz keeps deleted users, and their email can be used again.
-	query := fmt.Sprintf("email = '%s' AND status != 'deleted'", userFilterEscaper.Replace(email))
+	query := fmt.Sprintf("email = '%s' AND status != 'deleted'", identity)
 
-	return findByPageWithParams(ctx, c, usersPath, url.Values{"query": {query}}, "users", "email", email)
+	return findByPageWithParams(ctx, c, usersPath, url.Values{"query": {query}}, "users", "email", identity)
 }
